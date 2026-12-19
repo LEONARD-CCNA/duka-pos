@@ -40,7 +40,7 @@ await scan(till, 2, 2);     // two loaves
 await scan(till, 4, 3);     // three packets of milk
 await till.fill('input[name="Mpesa"]', "500");
 await till.fill('input[name="MpesaCode"]', "TLK3Q9XB2M");
-await till.fill('input[name="Cash"]', "600");
+await till.fill('input[name="Cash"]', "700");   // basket is KES 1,105: 500 by M-Pesa, 700 cash, 95 change
 await till.screenshot({ path: `${out}/till.png` });
 
 await Promise.all([till.waitForURL(/Receipt/), till.click("button.primary")]);
