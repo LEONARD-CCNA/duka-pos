@@ -35,6 +35,10 @@ E exempt on 65.00               VAT 0.00
 
 That receipt came from the running app, for a sale paid partly by M-Pesa and partly in cash.
 
+![The till: five items in the basket, KES 1,105.00 to pay, with KES 700 cash and KES 500 by M-Pesa entered](docs/screenshots/till.png)
+
+More in [docs/screenshots](docs/screenshots): the receipt, the products page and the end-of-day report, all taken from the running demo shop by [a workflow](.github/workflows/screenshots.yml) that rings up two sales in a real browser.
+
 ## Try it
 
 You need the [.NET 10 SDK](https://dotnet.microsoft.com/download).
