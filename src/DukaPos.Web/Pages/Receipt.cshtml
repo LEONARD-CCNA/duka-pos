@@ -1,0 +1,26 @@
+@page
+@model ReceiptModel
+@{
+    ViewData["Title"] = "Sale " + Model.Sale.Number;
+}
+<div class="receipt-page">
+    <pre class="receipt">@Receipt.Render(Model.Sale, Model.Shop)</pre>
+    <div class="actions no-print">
+        <button type="button" id="print">Print receipt</button>
+        <a asp-page="/Index" class="button">Next customer</a>
+    </div>
+    @if (User.IsManager() && Model.Sale.Status == SaleStatus.Completed)
+    {
+        <form method="post" asp-page-handler="Refund" class="refund no-print">
+            <h2>Refund this sale</h2>
+            @if (Model.Error is not null)
+            {
+                <p class="flash error" role="alert">@Model.Error</p>
+            }
+            <p class="muted">The customer gets @Money.Kes(Model.Sale.Total) back in cash and the items go back into stock.</p>
+            <input type="hidden" name="number" value="@Model.Sale.Number" />
+            <label>Reason <input name="Reason" required maxlength="200" /></label>
+            <button type="submit" class="danger">Refund @Money.Kes(Model.Sale.Total)</button>
+        </form>
+    }
+</div>

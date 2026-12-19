@@ -1,0 +1,60 @@
+@page
+@model TillModel
+@{
+    ViewData["Title"] = "Till";
+    Sale sale = Model.Sale!;
+}
+<div class="till">
+    <section>
+        <form method="post" asp-page-handler="Scan" class="scan">
+            <label class="grow">Barcode <input name="Barcode" id="barcode" inputmode="numeric" autocomplete="off" required autofocus /></label>
+            <label>Qty <input name="Quantity" type="number" min="1" max="@Store.MaxQuantity" value="1" class="qty" /></label>
+            <button type="submit">Add</button>
+        </form>
+        @if (Model.Error is not null)
+        {
+            <p class="flash error" role="alert">@Model.Error</p>
+        }
+        @if (sale.Lines.Count == 0)
+        {
+            <p class="empty">Scan or type a barcode to start a sale.</p>
+        }
+        else
+        {
+            <table class="lines">
+                <thead><tr><th>Item</th><th class="num">Price</th><th class="num">Qty</th><th class="num">Total</th></tr></thead>
+                <tbody>
+                    @foreach (SaleLine line in sale.Lines)
+                    {
+                        <tr>
+                            <td>@line.Name <span class="muted">@line.Barcode</span></td>
+                            <td class="num">@Money.Format(line.UnitPrice)</td>
+                            <td class="num">
+                                <form method="post" asp-page-handler="Quantity" class="inline">
+                                    <input type="hidden" name="ProductId" value="@line.ProductId" />
+                                    <input name="Quantity" type="number" min="0" max="@Store.MaxQuantity" value="@line.Quantity" class="qty" aria-label="Quantity of @line.Name" />
+                                    <button type="submit" class="small">Set</button>
+                                </form>
+                            </td>
+                            <td class="num">@Money.Format(line.Total)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+            <form method="post" asp-page-handler="Void" class="void">
+                <button type="submit" class="link danger">Clear this sale</button>
+            </form>
+        }
+    </section>
+    <aside class="pay">
+        <p class="total-label">Total</p>
+        <p class="total">@Money.Kes(sale.Total)</p>
+        <p class="muted">@sale.ItemCount item@(sale.ItemCount == 1 ? "" : "s"), VAT included: @Money.Kes(sale.VatBreakdown.Sum(v => v.VatAmount))</p>
+        <form method="post" asp-page-handler="Pay">
+            <label>Cash received <input name="Cash" inputmode="decimal" value="@Model.Cash" placeholder="0" /></label>
+            <label>M-Pesa amount <input name="Mpesa" inputmode="decimal" value="@Model.Mpesa" placeholder="0" /></label>
+            <label>M-Pesa code <input name="MpesaCode" value="@Model.MpesaCode" maxlength="10" autocomplete="off" class="code" placeholder="From the customer's SMS" /></label>
+            <button type="submit" class="primary" @(sale.Lines.Count == 0 ? "disabled" : "")>Take payment</button>
+        </form>
+    </aside>
+</div>

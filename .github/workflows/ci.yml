@@ -1,0 +1,46 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Build and test on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: "10.0.x"
+      - name: Build with warnings as errors
+        run: dotnet build -c Release
+      - name: Run the tests
+        run: dotnet test -c Release --no-build
+
+  smoke:
+    name: The published app starts and serves the sign-in page
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: "10.0.x"
+      - run: dotnet publish src/DukaPos.Web -c Release -o out
+      - name: Start it with demo data and sign in
+        run: |
+          Demo=true Database=smoke.db ASPNETCORE_URLS=http://127.0.0.1:5080 dotnet out/DukaPos.Web.dll &
+          for i in $(seq 1 30); do curl -sf -o /dev/null http://127.0.0.1:5080/Login && break; sleep 1; done
+          token=$(curl -sf -c jar -b jar http://127.0.0.1:5080/Login | grep -oP 'name="__RequestVerificationToken" type="hidden" value="\K[^"]+')
+          status=$(curl -s -o /dev/null -w "%{http_code}" -c jar -b jar --data-urlencode "__RequestVerificationToken=$token" -d "Name=Brian&Pin=1357" http://127.0.0.1:5080/Login)
+          test "$status" = "302"
+          curl -sf -c jar -b jar http://127.0.0.1:5080/ | grep -q "Scan or type a barcode"

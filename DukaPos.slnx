@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/DukaPos.Core/DukaPos.Core.csproj" />
+    <Project Path="src/DukaPos.Web/DukaPos.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/DukaPos.Tests/DukaPos.Tests.csproj" />
+  </Folder>
+</Solution>

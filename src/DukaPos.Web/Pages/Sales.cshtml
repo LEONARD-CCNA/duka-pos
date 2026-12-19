@@ -1,0 +1,37 @@
+@page
+@model SalesModel
+@{
+    ViewData["Title"] = "Sales";
+}
+<h1>Sales on @Model.Day.ToString("dddd d MMMM yyyy", System.Globalization.CultureInfo.InvariantCulture)</h1>
+<form method="get" class="inline">
+    <label>Day <input type="date" name="day" value="@Model.Day.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)" /></label>
+    <button type="submit">Show</button>
+</form>
+<form method="get" asp-page="/Receipt" class="inline">
+    <label>Find a sale <input name="number" placeholder="2026-000123" /></label>
+    <button type="submit">Open</button>
+</form>
+@if (Model.Sales.Count == 0)
+{
+    <p class="empty">No sales that day.</p>
+}
+else
+{
+    <table>
+        <thead><tr><th>Sale</th><th>Time</th><th>Cashier</th><th class="num">Items</th><th>Paid by</th><th class="num">Total</th></tr></thead>
+        <tbody>
+            @foreach (Sale s in Model.Sales)
+            {
+                <tr class="@(s.Status == SaleStatus.Refunded ? "refunded" : "")">
+                    <td><a asp-page="/Receipt" asp-route-number="@s.Number">@s.Number</a>@(s.Status == SaleStatus.Refunded ? " (refunded)" : "")</td>
+                    <td>@s.CompletedAt?.ToString("HH:mm", System.Globalization.CultureInfo.InvariantCulture)</td>
+                    <td>@s.CashierName</td>
+                    <td class="num">@s.ItemCount</td>
+                    <td>@string.Join(" + ", s.Payments.Select(p => p.Method == PaymentMethod.Mpesa ? "M-Pesa" : "Cash"))</td>
+                    <td class="num">@Money.Format(s.Total)</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

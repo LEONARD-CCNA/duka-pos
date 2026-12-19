@@ -1,0 +1,58 @@
+@page
+@model ProductModel
+@{
+    Product p = Model.Product!;
+    ViewData["Title"] = p.Name;
+}
+<p><a asp-page="/Products">All products</a></p>
+<h1>@p.Name</h1>
+<dl class="facts">
+    <dt>Barcode</dt><dd><code>@p.Barcode</code></dd>
+    <dt>Price</dt><dd>@Money.Kes(p.Price), @ProductModel.VatName(p.Vat)</dd>
+    <dt>In stock</dt><dd class="@(p.IsLow ? "low" : "")">@p.Stock (reorder at @p.ReorderLevel)</dd>
+</dl>
+@if (Model.Error is not null)
+{
+    <p class="flash error" role="alert">@Model.Error</p>
+}
+@if (User.IsManager())
+{
+    <div class="cards">
+        <form method="post" asp-page-handler="Price" class="card">
+            <h2>Change the price</h2>
+            <input type="hidden" name="id" value="@p.Id" />
+            <label>New price (KES) <input name="Price" inputmode="decimal" required /></label>
+            <button type="submit">Change price</button>
+        </form>
+        <form method="post" asp-page-handler="Receive" class="card">
+            <h2>Receive a delivery</h2>
+            <input type="hidden" name="id" value="@p.Id" />
+            <label>How many arrived <input name="Quantity" type="number" min="1" required /></label>
+            <label>Note <input name="Note" placeholder="Supplier or invoice number" maxlength="100" /></label>
+            <button type="submit">Add to stock</button>
+        </form>
+        <form method="post" asp-page-handler="Count" class="card">
+            <h2>Correct the count</h2>
+            <input type="hidden" name="id" value="@p.Id" />
+            <label>Counted on the shelf <input name="Counted" type="number" min="0" required /></label>
+            <label>Why it's different <input name="Reason" required maxlength="100" placeholder="Stocktake, damaged, expired" /></label>
+            <button type="submit">Set stock</button>
+        </form>
+    </div>
+}
+<h2>Stock history</h2>
+<table>
+    <thead><tr><th>When</th><th class="num">Change</th><th>Why</th><th>Sale</th><th>By</th></tr></thead>
+    <tbody>
+        @foreach (Store.StockMove m in Model.History)
+        {
+            <tr>
+                <td>@m.At.ToString("dd/MM/yyyy HH:mm", System.Globalization.CultureInfo.InvariantCulture)</td>
+                <td class="num">@(m.Change > 0 ? "+" : "")@m.Change</td>
+                <td>@m.Reason</td>
+                <td>@if (m.Sale is not null) { <a asp-page="/Receipt" asp-route-number="@m.Sale">@m.Sale</a> }</td>
+                <td>@m.User</td>
+            </tr>
+        }
+    </tbody>
+</table>

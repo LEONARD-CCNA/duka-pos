@@ -1,0 +1,16 @@
+@page
+@model AuditModel
+@{
+    ViewData["Title"] = "Audit log";
+}
+<h1>Audit log</h1>
+<p class="muted">Price changes, refunds, cleared sales, stock corrections, new staff and lockouts, newest first.</p>
+<table>
+    <thead><tr><th>When</th><th>Who</th><th>What</th><th>Details</th></tr></thead>
+    <tbody>
+        @foreach (Store.AuditEntry e in Model.Entries)
+        {
+            <tr><td>@e.At.ToString("dd/MM/yyyy HH:mm", System.Globalization.CultureInfo.InvariantCulture)</td><td>@e.User</td><td><code>@e.Action</code></td><td>@e.Detail</td></tr>
+        }
+    </tbody>
+</table>

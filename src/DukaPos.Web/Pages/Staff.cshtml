@@ -1,0 +1,32 @@
+@page
+@model StaffModel
+@{
+    ViewData["Title"] = "Staff";
+}
+<h1>Staff</h1>
+<table class="narrow-table">
+    <thead><tr><th>Name</th><th>Role</th></tr></thead>
+    <tbody>
+        @foreach (User u in Model.Staff)
+        {
+            <tr><td>@u.Name</td><td>@u.Role</td></tr>
+        }
+    </tbody>
+</table>
+<form method="post" class="card">
+    <h2>Add someone</h2>
+    @if (Model.Error is not null)
+    {
+        <p class="flash error" role="alert">@Model.Error</p>
+    }
+    <label>Name <input name="Name" required maxlength="30" /></label>
+    <label>Role
+        <select name="Role">
+            <option value="Cashier">Cashier: sells and prints receipts</option>
+            <option value="Manager">Manager: also products, refunds, reports and staff</option>
+        </select>
+    </label>
+    <label>PIN <input name="Pin" type="password" inputmode="numeric" required /></label>
+    <p class="muted">They sign in with their name and this PIN. 4 to 6 digits, not all the same and not a run like 1234.</p>
+    <button type="submit">Add</button>
+</form>

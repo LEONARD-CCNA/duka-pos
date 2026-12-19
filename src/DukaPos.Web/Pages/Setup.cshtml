@@ -1,0 +1,19 @@
+@page
+@model SetupModel
+@{
+    ViewData["Title"] = "Set up the shop";
+}
+<section class="narrow">
+    <h1>Set up the shop</h1>
+    <p>Create the first manager. Managers add products and staff, give refunds and see the day report.</p>
+    @if (Model.Error is not null)
+    {
+        <p class="flash error" role="alert">@Model.Error</p>
+    }
+    <form method="post">
+        <label>Your name <input name="Name" value="@Model.Name" required autofocus /></label>
+        <label>Choose a PIN <input name="Pin" type="password" inputmode="numeric" required /></label>
+        <p class="muted">4 to 6 digits, not all the same and not a run like 1234.</p>
+        <button type="submit">Create manager</button>
+    </form>
+</section>

@@ -1,0 +1,55 @@
+@page
+@model ProductsModel
+@{
+    ViewData["Title"] = "Products";
+}
+<h1>Products</h1>
+<form method="get" class="inline">
+    <label>Search <input name="q" value="@Model.Query" placeholder="Name or barcode" /></label>
+    <button type="submit">Search</button>
+</form>
+@if (Model.Low.Count > 0)
+{
+    <p class="flash warn">@Model.Low.Count item@(Model.Low.Count == 1 ? " is" : "s are") at or below the reorder level: @string.Join(", ", Model.Low.Select(p => $"{p.Name} ({p.Stock})")).</p>
+}
+<table>
+    <thead><tr><th>Product</th><th>Barcode</th><th>VAT</th><th class="num">Price</th><th class="num">In stock</th></tr></thead>
+    <tbody>
+        @foreach (Product p in Model.Products)
+        {
+            <tr class="@(p.IsLow ? "low" : "")">
+                <td><a asp-page="/Product" asp-route-id="@p.Id">@p.Name</a></td>
+                <td><code>@p.Barcode</code></td>
+                <td>@ProductModel.VatName(p.Vat)</td>
+                <td class="num">@Money.Format(p.Price)</td>
+                <td class="num">@p.Stock</td>
+            </tr>
+        }
+    </tbody>
+</table>
+@if (User.IsManager())
+{
+    <form method="post" asp-page-handler="Add" class="card">
+        <h2>Add a product</h2>
+        @if (Model.Error is not null)
+        {
+            <p class="flash error" role="alert">@Model.Error</p>
+        }
+        <div class="grid">
+            <label>Barcode <input name="Barcode" value="@Model.Form.Barcode" inputmode="numeric" required /></label>
+            <label>Name <input name="Name" value="@Model.Form.Name" required maxlength="60" /></label>
+            <label>Price (KES, VAT included) <input name="Price" value="@Model.Form.Price" inputmode="decimal" required /></label>
+            <label>VAT
+                <select name="Vat">
+                    @foreach (VatClass v in Enum.GetValues<VatClass>())
+                    {
+                        <option value="@v" selected="@(Model.Form.Vat == v)">@ProductModel.VatName(v)</option>
+                    }
+                </select>
+            </label>
+            <label>Opening stock <input name="Stock" type="number" min="0" value="@Model.Form.Stock" /></label>
+            <label>Reorder at <input name="Reorder" type="number" min="0" value="@Model.Form.Reorder" /></label>
+        </div>
+        <button type="submit">Add product</button>
+    </form>
+}

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] · Duka POS</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <header class="bar">
+            <span class="brand">Duka POS</span>
+            <nav>
+                <a asp-page="/Index">Till</a>
+                <a asp-page="/Sales">Sales</a>
+                <a asp-page="/Products">Products</a>
+                @if (User.IsManager())
+                {
+                    <a asp-page="/Report">Day report</a>
+                    <a asp-page="/Staff">Staff</a>
+                    <a asp-page="/Audit">Audit log</a>
+                }
+            </nav>
+            <form method="post" asp-page="/Logout" class="signout">
+                <span>@User.Identity.Name</span>
+                <button type="submit" class="link">Sign out</button>
+            </form>
+        </header>
+    }
+    <main>
+        @if (TempData["Message"] is string message)
+        {
+            <p class="flash ok" role="status">@message</p>
+        }
+        @RenderBody()
+    </main>
+    <script src="~/js/till.js" asp-append-version="true"></script>
+</body>
+</html>

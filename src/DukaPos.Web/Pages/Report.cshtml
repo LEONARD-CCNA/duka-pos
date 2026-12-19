@@ -1,0 +1,57 @@
+@page
+@model ReportModel
+@{
+    ViewData["Title"] = "Day report";
+    Store.DayReport r = Model.Report!;
+}
+<h1>Day report, @r.Day.ToString("dddd d MMMM yyyy", System.Globalization.CultureInfo.InvariantCulture)</h1>
+<form method="get" class="inline no-print">
+    <label>Day <input type="date" name="day" value="@r.Day.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)" /></label>
+    <button type="submit">Show</button>
+    <button type="button" id="print">Print</button>
+</form>
+<div class="figures">
+    <div><span>Sales</span><strong>@r.SalesCount</strong></div>
+    <div><span>Takings</span><strong>@Money.Kes(r.Gross)</strong></div>
+    <div><span>Refunds</span><strong>@Money.Kes(r.Refunds)</strong></div>
+    <div><span>Net</span><strong>@Money.Kes(r.Net)</strong></div>
+</div>
+<h2>Cash up</h2>
+<table class="narrow-table">
+    <tbody>
+        <tr><td>Cash taken</td><td class="num">@Money.Format(r.Cash)</td></tr>
+        <tr><td>Refunds paid out in cash (@r.RefundCount)</td><td class="num">-@Money.Format(r.Refunds)</td></tr>
+        <tr class="sum"><td>Cash that should be in the drawer</td><td class="num">@Money.Format(r.CashExpected)</td></tr>
+        <tr><td>M-Pesa received</td><td class="num">@Money.Format(r.Mpesa)</td></tr>
+    </tbody>
+</table>
+<h2>VAT</h2>
+<table class="narrow-table">
+    <thead><tr><th>Class</th><th class="num">Sales</th><th class="num">Before VAT</th><th class="num">VAT</th></tr></thead>
+    <tbody>
+        @foreach (VatLine v in r.Vat)
+        {
+            <tr><td>@ProductModel.VatName(v.Vat)</td><td class="num">@Money.Format(v.Gross)</td><td class="num">@Money.Format(v.Net)</td><td class="num">@Money.Format(v.VatAmount)</td></tr>
+        }
+    </tbody>
+</table>
+<div class="cards">
+    <section class="card">
+        <h2>By cashier</h2>
+        <table>
+            @foreach (var c in r.ByCashier)
+            {
+                <tr><td>@c.Cashier</td><td class="num">@c.Sales sale@(c.Sales == 1 ? "" : "s")</td><td class="num">@Money.Format(c.Total)</td></tr>
+            }
+        </table>
+    </section>
+    <section class="card">
+        <h2>Best sellers</h2>
+        <table>
+            @foreach (var p in r.TopProducts)
+            {
+                <tr><td>@p.Product</td><td class="num">@p.Quantity</td><td class="num">@Money.Format(p.Total)</td></tr>
+            }
+        </table>
+    </section>
+</div>
