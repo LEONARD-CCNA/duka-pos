@@ -95,7 +95,7 @@ tests/DukaPos.Tests  xUnit tests for Core, and tests that drive the real web app
 
 - Staff sign in with a name and a 4 to 6 digit PIN. Guessable PINs such as 0000 and 1234 are refused. PINs are stored only as salted PBKDF2-SHA256 hashes.
 - Five wrong PINs lock the account for five minutes, so nobody can try all 10,000 four-digit PINs. A wrong PIN and an unknown name get the same message.
-- Sign-in cookies are HTTP-only and same-site strict. Someone removed or demoted while signed in is signed out on their next click.
+- Sign-in cookies are HTTP-only and same-site strict, and every click checks the signed-in person against the staff list.
 - Every form carries an anti-forgery token, every value goes into SQL as a parameter, and pages send a strict Content-Security-Policy.
 
 Run it on the shop's own network. To reach it from outside, put it behind HTTPS.
