@@ -1,0 +1,42 @@
+name: screenshots
+
+# Run by hand from the Actions tab. Starts the demo shop, rings up two sales in a real
+# browser, and commits the screenshots to docs/screenshots.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  screenshots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: "10.0.x"
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: dotnet publish src/DukaPos.Web -c Release -o out
+      - name: Start the demo shop
+        run: |
+          Demo=true Database=shots.db ASPNETCORE_URLS=http://127.0.0.1:5080 dotnet out/DukaPos.Web.dll > app.log 2>&1 &
+          for i in $(seq 1 30); do curl -sf -o /dev/null http://127.0.0.1:5080/Login && break; sleep 1; done
+      - name: Take the screenshots
+        run: |
+          npm install --no-save --no-package-lock playwright@1
+          npx playwright install --with-deps chromium
+          node tools/screenshots.mjs
+      - name: Show the app's log if anything failed
+        if: failure()
+        run: cat app.log
+      - name: Commit them
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898732+github-actions[bot]@users.noreply.github.com"
+          git add docs/screenshots
+          git diff --cached --quiet || git commit -m "Update screenshots"
+          git push
