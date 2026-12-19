@@ -16,6 +16,12 @@ function barcode(i) {
 
 const browser = await chromium.launch();
 
+// Stop if the stylesheet didn't load, rather than saving screenshots of an unstyled page.
+async function assertStyled(page) {
+  const styled = await page.evaluate(() => [...document.styleSheets].some((s) => s.cssRules.length > 0));
+  if (!styled) throw new Error(`No stylesheet loaded on ${page.url()}`);
+}
+
 async function signIn(name, pin) {
   const page = await browser.newPage({ viewport: { width: 1100, height: 825 }, deviceScaleFactor: 2 });
   await page.goto(`${base}/Login`);
@@ -41,6 +47,7 @@ await scan(till, 4, 3);     // three packets of milk
 await till.fill('input[name="Mpesa"]', "500");
 await till.fill('input[name="MpesaCode"]', "TLK3Q9XB2M");
 await till.fill('input[name="Cash"]', "700");   // basket is KES 1,105: 500 by M-Pesa, 700 cash, 95 change
+await assertStyled(till);
 await till.screenshot({ path: `${out}/till.png` });
 
 await Promise.all([till.waitForURL(/Receipt/), till.click("button.primary")]);

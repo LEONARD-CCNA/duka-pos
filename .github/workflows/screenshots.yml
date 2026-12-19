@@ -23,7 +23,8 @@ jobs:
       - run: dotnet publish src/DukaPos.Web -c Release -o out
       - name: Start the demo shop
         run: |
-          Demo=true Database=shots.db ASPNETCORE_URLS=http://127.0.0.1:5080 dotnet out/DukaPos.Web.dll > app.log 2>&1 &
+          # Run from the published folder, as the README does, so the app finds its wwwroot (styles and scripts).
+          cd out && Demo=true Database=shots.db ASPNETCORE_URLS=http://127.0.0.1:5080 dotnet DukaPos.Web.dll > ../app.log 2>&1 &
           for i in $(seq 1 30); do curl -sf -o /dev/null http://127.0.0.1:5080/Login && break; sleep 1; done
       - name: Take the screenshots
         run: |
