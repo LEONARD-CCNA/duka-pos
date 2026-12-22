@@ -125,7 +125,7 @@ public sealed partial class WebTests : IDisposable
     public async Task Cashiers_cannot_reach_manager_pages_or_refund()
     {
         HttpClient brian = await SignedIn("Brian", Demo.CashierPin);
-        foreach (string page in new[] { "/Report", "/Staff", "/Audit" })
+        foreach (string page in new[] { "/Report", "/Staff", "/Audit", "/Backup" })
         {
             HttpResponseMessage r = await brian.GetAsync(page);
             Assert.StartsWith("http://localhost/Denied", r.Headers.Location!.ToString(), StringComparison.Ordinal);
@@ -165,6 +165,17 @@ public sealed partial class WebTests : IDisposable
             ("Barcode", "501"), ("Name", "Charcoal, small tin"), ("Price", "150"), ("Vat", "Exempt"), ("Stock", "12"), ("Reorder", "4"));
         Assert.Equal(HttpStatusCode.Redirect, r.StatusCode);
         Assert.Equal(12, factory.Services.GetRequiredService<Store>().FindByBarcode("501")!.Stock);
+    }
+
+    [Fact]
+    public async Task A_manager_downloads_a_backup()
+    {
+        HttpClient amani = await SignedIn("Amani", Demo.ManagerPin);
+        HttpResponseMessage r = await Post(amani, "/Backup", "/Backup");
+        Assert.Equal(HttpStatusCode.OK, r.StatusCode);
+        Assert.StartsWith("duka-", r.Content.Headers.ContentDisposition!.FileName!.Trim('"'), StringComparison.Ordinal);
+        byte[] file = await r.Content.ReadAsByteArrayAsync();
+        Assert.Equal("SQLite format 3", System.Text.Encoding.ASCII.GetString(file, 0, 15));
     }
 
     [Fact]

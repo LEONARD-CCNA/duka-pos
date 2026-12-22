@@ -52,6 +52,7 @@ builder.Services.AddRazorPages(o =>
     o.Conventions.AuthorizePage("/Report", Policies.Manager);
     o.Conventions.AuthorizePage("/Staff", Policies.Manager);
     o.Conventions.AuthorizePage("/Audit", Policies.Manager);
+    o.Conventions.AuthorizePage("/Backup", Policies.Manager);
 });
 
 WebApplication app = builder.Build();

@@ -2,7 +2,7 @@ using Microsoft.Data.Sqlite;
 
 namespace DukaPos.Core;
 
-/// <summary>The shop's SQLite database. One file, so a backup is a copy of that file.</summary>
+/// <summary>The shop's SQLite database. For a backup use <see cref="Store.BackUp"/>, not a copy of the file: see there.</summary>
 public sealed class Database
 {
     private const int SchemaVersion = 1;

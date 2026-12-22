@@ -2,7 +2,7 @@
 
 A point-of-sale system for a small Kenyan shop, in C# and ASP.NET Core. Cashiers scan items and take cash, M-Pesa or both; the stock goes down, VAT is worked out, and a receipt prints on an 80mm thermal printer. Managers add products, receive deliveries, give refunds, and cash up with an end-of-day report. Everything is kept in one SQLite file on the shop's own computer.
 
-Built for KCA University's Advanced Application Programming unit: a layered .NET application with the business rules in their own library, a web interface on top, and 84 automated tests over both.
+Built for KCA University's Advanced Application Programming unit: a layered .NET application with the business rules in their own library, a web interface on top, and 88 automated tests over both.
 
 ```text
              DUKA LA AMANI
@@ -73,6 +73,7 @@ Set the shop's name, address, KRA PIN and phone for the receipt in `appsettings.
 - Deliveries add stock; stock counts set it to what's on the shelf and record why it differed. Every change to stock is kept, so the history always adds up to the current figure.
 - Full refunds with a reason: the items go back into stock and the receipt is marked refunded.
 - An end-of-day report: number of sales, takings, cash that should be in the drawer after refunds, M-Pesa received, VAT by class, takings by cashier and the best sellers.
+- A backup of everything in one file, made while the tills keep selling. Copying the database file by hand can miss the latest sales, which SQLite keeps in a separate log until it folds them in.
 - An audit log of price changes, refunds, cleared sales, stock corrections, new staff and lockouts.
 
 ## VAT
@@ -110,7 +111,7 @@ Run it on the shop's own network. To reach it from outside, put it behind HTTPS.
 dotnet test
 ```
 
-84 tests. The Core tests use a real SQLite database in a temporary file and a clock the tests control. They cover PIN rules and lockout, barcode check digits, VAT arithmetic, scanning, quantities, stock checks, cash, M-Pesa and split payments, change, reused M-Pesa codes, sale numbering, refunds, the day report across midnight, and the receipt's layout. The web tests start the whole app in memory and use it like a browser: first-time setup, signing in, selling and printing a receipt, error messages, a cashier being kept out of manager pages, a manager refunding, and forms without the anti-forgery token being refused.
+88 tests. The Core tests use a real SQLite database in a temporary file and a clock the tests control. They cover PIN rules and lockout, barcode check digits, VAT arithmetic, scanning, quantities, stock checks, cash, M-Pesa and split payments, change, reused M-Pesa codes, sale numbering, refunds, the day report across midnight, and the receipt's layout. The web tests start the whole app in memory and use it like a browser: first-time setup, signing in, selling and printing a receipt, error messages, a cashier being kept out of manager pages, a manager refunding, and forms without the anti-forgery token being refused.
 
 The build treats every compiler and analyser warning as an error. GitHub Actions builds and tests on Linux and Windows, then publishes the app, starts it and signs in.
 
